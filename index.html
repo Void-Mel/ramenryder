@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ramen Ryder — Build Your Ramen</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+
+<header id="header">
+  <div class="logo">
+    <img class="logo-icon" src="pics/2.png" />
+    RAMEN <span class="logo-accent">RYDER</span>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-ghost" onclick="document.getElementById('main').scrollIntoView({behavior:'smooth'})">
+      My Bowls
+    </button>
+    <button class="btn btn-primary" onclick="openCreate()">
+      + Build Ramen
+    </button>
+  </div>
+</header>
+
+
+<div id="db-bar">
+  <div class="db-dot loading" id="db-dot"></div>
+  <span class="db-text" id="db-text">Connecting to database…</span>
+</div>
+
+
+
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Craft Your Perfect Bowl</p>
+      <h1 class="hero-h1">THE RYDER<br><em> IN A RAMEN</em></h1>
+      <p class="hero-sub">No rules. No limits. Pick your broth, stack your toppings, and name your creation.</p>
+      <div class="hero-cta-wrap">
+        <button class="btn btn-primary btn-large" onclick="openCreate()">
+          Start Building →
+        </button>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="hero-panel hero-panel-top"></div>
+      <img class="hero-bowl" src="pics/3-nobg.png" alt="Ramen Ryder logo" />
+      <div class="hero-panel hero-panel-bot"><br><br></div>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <strong id="stat-count">0</strong>
+      <span>Bowls Created</span>
+    </div>
+    <div class="hero-stat">
+      <strong>6</strong>
+      <span>Broth Styles</span>
+    </div>
+    <div class="hero-stat">
+      <strong>16</strong>
+      <span>Toppings</span>
+    </div>
+  </div>
+</section>
+
+<main id="main">
+  <div class="section-header">
+    <h2 class="section-title">Your <em>Creations</em></h2>
+    <span class="count-pill" id="count-pill">0 Bowls</span>
+  </div>
+
+  <div class="skeleton-grid" id="skeleton-grid">
+    <div class="skeleton-card">
+      <div class="skel-art"></div>
+      <div class="skel-body">
+        <div class="skel-line w70"></div>
+        <div class="skel-line w90"></div>
+        <div class="skel-line w45"></div>
+      </div>
+    </div>
+    <div class="skeleton-card">
+      <div class="skel-art"></div>
+      <div class="skel-body">
+        <div class="skel-line w70"></div>
+        <div class="skel-line w90"></div>
+        <div class="skel-line w45"></div>
+      </div>
+    </div>
+    <div class="skeleton-card">
+      <div class="skel-art"></div>
+      <div class="skel-body">
+        <div class="skel-line w70"></div>
+        <div class="skel-line w90"></div>
+        <div class="skel-line w45"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ramen-grid" id="ramen-grid" style="display:none;"></div>
+</main>
+
+<footer id="footer">
+  <strong>Ramen Ryder</strong>
+  Build it. <span class="divider"></span> Eat it. <span class="divider"></span> Own it.
+</footer>
+
+
+<div class="overlay" id="form-modal">
+  <div class="modal">
+
+    <div class="modal-head">
+      <div class="modal-head-title" id="modal-form-title">Build Your <em>Ramen</em></div>
+      <button class="close-btn" onclick="closeModal('form-modal')">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="form-group">
+        <label class="form-label" for="f-name">Bowl Name</label>
+        <input id="f-name" class="form-input" type="text"
+                />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="f-broth">Broth Base</label>
+          <select id="f-broth" class="form-select">
+            <option value="Tonkotsu">🐷 Tonkotsu</option>
+            <option value="Shoyu">🥢 Shoyu</option>
+            <option value="Miso">🌾 Miso</option>
+            <option value="Shio">🌊 Shio</option>
+            <option value="Spicy">🌶️ Spicy</option>
+            <option value="Black">⚫ Black Garlic</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-noodle">Noodle Type</label>
+          <select id="f-noodle" class="form-select">
+            <option value="Thin Straight">Thin Straight</option>
+            <option value="Thick Wavy">Thick Wavy</option>
+            <option value="Flat Wide">Flat Wide</option>
+            <option value="Curly">Curly</option>
+            <option value="Rice Noodles">Rice Noodles</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Toppings (pick any)</label>
+        <div class="toppings-grid" id="toppings-picker">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Spice Level</label>
+        <div class="spice-row">
+          <input id="f-spice" class="spice-slider"
+                 type="range" min="0" max="5" step="1" value="2" />
+          <span class="spice-readout" id="spice-readout">🌶🌶 Medium</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="f-size">Serving Size</label>
+          <select id="f-size" class="form-select">
+            <option value="Regular">Regular</option>
+            <option value="Large">Large (+₱50)</option>
+            <option value="XL">XL (+₱100)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-price">Price (₱)</label>
+          <input id="f-price" class="form-input price-display" type="number"
+                 min="1" max="9999" value="295" readonly />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="f-notes">Special Notes</label>
+        <textarea id="f-notes" class="form-textarea"
+                  placeholder="Allergies, extra requests, anything…"></textarea>
+      </div>
+
+      <button id="submit-btn" class="btn btn-primary btn-full"
+              onclick="submitForm()">
+        🍜&nbsp;&nbsp;Add to My Bowls
+      </button>
+
+    </div>
+  </div>
+</div>
+
+
+<div class="overlay" id="view-modal">
+  <div class="modal">
+
+    <div class="view-art">
+      <span id="view-art-emoji">🍜</span>
+    </div>
+
+    <div class="view-body">
+      <div class="view-top">
+        <div class="view-name"  id="view-name">Ramen Name</div>
+        <div class="view-price" id="view-price">₱295</div>
+      </div>
+
+      <div class="view-meta" id="view-meta"></div>
+
+      <div class="view-toppings-label">Toppings</div>
+      <div class="topping-pills" id="view-toppings"></div>
+
+      <div class="view-note" id="view-note" style="display:none;"></div>
+
+      <div class="view-actions">
+        <button class="btn btn-dark"
+                onclick="openEditById(viewingId); closeModal('view-modal')">
+          ✏️ Edit Bowl
+        </button>
+        <button class="btn btn-outline"
+                onclick="openConfirmById(viewingId); closeModal('view-modal')">
+          🗑 Remove
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="overlay" id="confirm-modal">
+  <div class="modal sm">
+    <div class="confirm-body">
+      <span class="confirm-icon">😢</span>
+      <h3>Remove this bowl?</h3>
+      <p id="confirm-bowl-name">This ramen will be gone forever.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-cancel" onclick="closeModal('confirm-modal')">Keep It</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">Yes, Remove</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+     
+<div id="toast"></div>
+
+
+<script>
+  const _origRenderGrid = undefined;
+  document.addEventListener('DOMContentLoaded', () => {
+    const observer = new MutationObserver(() => {
+      const dot = document.getElementById('db-dot');
+      if (dot && dot.classList.contains('ok')) {
+        document.getElementById('skeleton-grid').style.display = 'none';
+        document.getElementById('ramen-grid').style.display    = 'grid';
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.getElementById('db-dot'), { attributes: true });
+  });
+</script>
+<script src="app.js"></script>
+
+</body>
+</html>

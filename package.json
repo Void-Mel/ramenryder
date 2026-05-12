@@ -1,0 +1,14 @@
+{
+  "name": "ramen-ryder",
+  "version": "1.0.0",
+  "description": "Ramen Ryder — custom ramen bowl builder",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.6.0",
+    "express": "^4.19.2",
+    "jimp": "^1.6.1"
+  }
+}
