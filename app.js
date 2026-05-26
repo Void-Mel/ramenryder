@@ -1,4 +1,3 @@
-
 'use strict';
 
 
@@ -36,8 +35,16 @@ const SPICE_LABELS = [
 
 const SIZE_ADDON = { Regular: 0, Large: 50, XL: 100 };
 
-let bowls       = [];
-let basePrice   = 295;
+const VOUCHERS = {
+  'STUDENT10': 0.10,
+  'SENIOR20':  0.20,
+  'PWD50':     0.50,
+  'WELCOME20': 0.20,
+};
+
+let bowls           = [];
+let basePrice       = 295;
+let appliedDiscount = 0;
 let activeTops  = [];
 let editingId   = null;
 let viewingId   = null;
@@ -113,7 +120,6 @@ async function submitForm() {
 
   try {
     if (editingId) {
-      // UPDATE
       const idx = bowls.findIndex(b => b.id === editingId);
       if (idx === -1) return;
       const updated = { ...bowls[idx], name, broth, noodle, spice, size, price, notes, toppings: [...activeTops], updatedAt: now() };
@@ -123,6 +129,7 @@ async function submitForm() {
       const bowl = {
         id: uid(),
         name, broth, noodle, spice, size, price,
+        status: 'pending',
         notes,
         toppings:  [...activeTops],
         createdAt: now(),
@@ -162,6 +169,8 @@ function renderGrid() {
   bowls.forEach((bowl, i) => {
     const emoji   = BROTH_EMOJI[bowl.broth] || '🍜';
     const bClass  = BROTH_CLASS[bowl.broth] || 'broth-tonkotsu';
+    const status  = bowl.status || 'pending';
+    const statusText = { pending: '⏳ Pending', cooking: '🔥 Cooking', done: '✅ Ready to Serve', delivery: '🚗 Out for Delivery' }[status];
     const topLabels = (bowl.toppings || []).slice(0, 3).map(id => {
       const t = TOPPINGS.find(x => x.id === id);
       return t ? `${t.icon} ${t.label}` : '';
@@ -179,6 +188,7 @@ function renderGrid() {
       </div>
       <div class="card-body">
         <div class="card-name">${esc(bowl.name)}</div>
+        <span class="card-status status-${status}">${statusText}</span>
         <div class="card-detail">${esc(topStr)}</div>
         <div class="card-spice">${SPICE_LABELS[bowl.spice] || ''} · ${esc(bowl.noodle)} noodles</div>
         <div class="card-footer">
@@ -229,9 +239,12 @@ function openCreate() {
   q('#f-broth').value  = 'Tonkotsu';
   q('#f-noodle').value = 'Thick Wavy';
   q('#f-spice').value  = 2;
-  q('#f-size').value   = 'Regular';
-  q('#f-notes').value  = '';
+  q('#f-size').value    = 'Regular';
+  q('#f-notes').value   = '';
+  q('#f-voucher').value = '';
+  q('#voucher-msg').textContent = '';
   basePrice = 295;
+  appliedDiscount = 0;
   clearToppings();
   syncSpiceLabel();
   syncPriceToSize();
@@ -254,8 +267,11 @@ function openEditById(id) {
   q('#f-broth').value  = bowl.broth;
   q('#f-noodle').value = bowl.noodle;
   q('#f-spice').value  = bowl.spice;
-  q('#f-size').value   = bowl.size;
-  q('#f-notes').value  = bowl.notes || '';
+  q('#f-size').value    = bowl.size;
+  q('#f-notes').value   = bowl.notes || '';
+  q('#f-voucher').value = '';
+  q('#voucher-msg').textContent = '';
+  appliedDiscount = 0;
   basePrice = bowl.price - (SIZE_ADDON[bowl.size] ?? 0);
   setToppings(bowl.toppings || []);
   syncSpiceLabel();
@@ -274,6 +290,9 @@ function openViewById(id) {
   viewingId = id;
 
   const emoji = BROTH_EMOJI[bowl.broth] || '🍜';
+  const status = bowl.status || 'pending';
+  const statusText = { pending: '⏳ Pending', cooking: '🔥 Cooking', done: '✅ Ready to Serve', delivery: '🚗 Out for Delivery' }[status];
+  
   q('#view-art-emoji').textContent  = emoji;
   q('#view-name').textContent       = bowl.name;
   q('#view-price').textContent      = `₱${bowl.price}`;
@@ -289,6 +308,11 @@ function openViewById(id) {
     return t ? `<span class="topping-pill">${t.icon} ${t.label}</span>` : '';
   }).join('') || '<span style="color:var(--ink-soft);font-size:0.85rem">No extra toppings</span>';
   q('#view-toppings').innerHTML = pills;
+
+  const statusEl = q('#view-status');
+  statusEl.className = `view-status ${status}`;
+  statusEl.innerHTML = `<div class="view-status-label">Order Status</div><div style="font-size:1.1rem;font-weight:600;">${statusText}</div>`;
+  statusEl.style.display = 'block';
 
   const noteEl = q('#view-note');
   if (bowl.notes) {
@@ -364,14 +388,56 @@ function syncSpiceLabel() {
 }
 
 function syncPriceToSize() {
-  const size = q('#f-size').value;
-  q('#f-price').value = basePrice + (SIZE_ADDON[size] ?? 0);
+  const size  = q('#f-size').value;
+  const full  = basePrice + (SIZE_ADDON[size] ?? 0);
+  const final = Math.round(full * (1 - appliedDiscount));
+  q('#f-price').value = final;
+  updatePriceDisplay(full, final);
+}
+
+function updatePriceDisplay(original, final) {
+  const origEl  = q('#price-original');
+  const finalEl = q('#price-final');
+  if (appliedDiscount > 0 && original !== final) {
+    origEl.textContent   = `₱${original}`;
+    origEl.style.display = 'inline';
+    finalEl.textContent  = `₱${final}`;
+    finalEl.classList.add('discounted');
+  } else {
+    origEl.style.display = 'none';
+    finalEl.textContent  = `₱${original}`;
+    finalEl.classList.remove('discounted');
+  }
+}
+
+function applyVoucher() {
+  const code  = q('#f-voucher').value.trim().toUpperCase();
+  const msgEl = q('#voucher-msg');
+  if (!code) { appliedDiscount = 0; msgEl.textContent = ''; syncPriceToSize(); return; }
+  if (VOUCHERS[code] !== undefined) {
+    appliedDiscount       = VOUCHERS[code];
+    msgEl.textContent     = `✅ ${Math.round(appliedDiscount * 100)}% discount applied!`;
+    msgEl.className       = 'voucher-msg ok';
+  } else {
+    appliedDiscount       = 0;
+    msgEl.textContent     = '❌ Invalid voucher code.';
+    msgEl.className       = 'voucher-msg err';
+  }
+  syncPriceToSize();
 }
 
 function updateStats() {
   const n = bowls.length;
   q('#stat-count').textContent  = n;
   q('#count-pill').textContent  = `${n} Bowl${n !== 1 ? 's' : ''}`;
+}
+
+function copyCode() {
+  navigator.clipboard.writeText('WELCOME20').then(() => {
+    toast('Code copied! 📋', 'ok');
+  }).catch(() => {
+    toast('Failed to copy code', 'err');
+  });
 }
 
 let toastTimer;
@@ -399,6 +465,12 @@ async function boot() {
   updateStats();
   q('#f-spice').addEventListener('input', syncSpiceLabel);
   q('#f-size').addEventListener('change', syncPriceToSize);
+  q('#f-size').addEventListener('input', syncPriceToSize);
+  q('#f-price').addEventListener('input', () => {
+    const size = q('#f-size').value;
+    const raw  = parseInt(q('#f-price').value) || 295;
+    basePrice  = Math.max(1, raw - (SIZE_ADDON[size] ?? 0));
+  });
 }
 
 document.addEventListener('DOMContentLoaded', boot);

@@ -37,7 +37,19 @@
     <div class="hero-content">
       <p class="hero-eyebrow">Craft Your Perfect Bowl</p>
       <h1 class="hero-h1">THE RYDER<br><em> IN A RAMEN</em></h1>
-      <p class="hero-sub">No rules. No limits. Pick your broth, stack your toppings, and name your creation.</p>
+      <p class="hero-sub">No rules. No limits. Pick your broth, stack your toppings, and name your creation.</p><div class="discount-banner">
+  <div class="discount-content">
+    <span class="discount-emoji">🎁</span>
+    <div class="discount-offer">
+      <h3>20% OFF</h3>
+      <p>Your First Order</p>
+    </div>
+    <div class="discount-code">
+      <code>WELCOME20</code>
+      <button class="copy-btn" onclick="copyCode()">Copy</button>
+    </div>
+  </div>
+</div>
       <div class="hero-cta-wrap">
         <button class="btn btn-primary btn-large" onclick="openCreate()">
           Start Building →
@@ -166,17 +178,30 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label" for="f-size">Serving Size</label>
-          <select id="f-size" class="form-select">
+          <select id="f-size" class="form-select" onchange="syncPriceToSize()">
             <option value="Regular">Regular</option>
             <option value="Large">Large (+₱50)</option>
             <option value="XL">XL (+₱100)</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="f-price">Price (₱)</label>
-          <input id="f-price" class="form-input price-display" type="number"
-                 min="1" max="9999" value="295" readonly />
+          <label class="form-label">Price (₱)</label>
+          <div class="price-box">
+            <span class="price-original" id="price-original"></span>
+            <span class="price-final" id="price-final">₱295</span>
+          </div>
+          <input id="f-price" type="hidden" value="295" />
         </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Voucher Code</label>
+        <div class="voucher-row">
+          <input id="f-voucher" class="form-input" type="text"
+                 placeholder="" autocomplete="off" />
+          <button type="button" class="btn btn-dark" onclick="applyVoucher()">Apply</button>
+        </div>
+        <p class="voucher-msg" id="voucher-msg"></p>
       </div>
 
       <div class="form-group">
@@ -198,6 +223,11 @@
 <div class="overlay" id="view-modal">
   <div class="modal">
 
+    <div class="modal-head">
+      <div class="modal-head-title">Bowl Details</div>
+      <button class="close-btn" onclick="closeModal('view-modal')">✕</button>
+    </div>
+
     <div class="view-art">
       <span id="view-art-emoji">🍜</span>
     </div>
@@ -212,6 +242,8 @@
 
       <div class="view-toppings-label">Toppings</div>
       <div class="topping-pills" id="view-toppings"></div>
+
+      <div class="view-status" id="view-status" style="display:none;"></div>
 
       <div class="view-note" id="view-note" style="display:none;"></div>
 
@@ -233,6 +265,10 @@
 
 <div class="overlay" id="confirm-modal">
   <div class="modal sm">
+    <div class="modal-head">
+      <div class="modal-head-title">Confirm</div>
+      <button class="close-btn" onclick="closeModal('confirm-modal')">✕</button>
+    </div>
     <div class="confirm-body">
       <span class="confirm-icon">😢</span>
       <h3>Remove this bowl?</h3>
@@ -264,7 +300,7 @@
     observer.observe(document.getElementById('db-dot'), { attributes: true });
   });
 </script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 
 </body>
 </html>
